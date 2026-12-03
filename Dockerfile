@@ -18,6 +18,16 @@ RUN if [ "$DEV" = "true" ]; then \
 
 FROM python:3.14-slim-trixie AS final
 
+# Debian security fixes the base image has not been rebuilt with yet, and no
+# pip: the app runs from /opt/venv, and the base image's own pip carries
+# vendored urllib3/msgpack/setuptools copies that scanners flag (and that
+# nothing here uses).
+# hadolint ignore=DL3005
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip uninstall -y pip
+
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
