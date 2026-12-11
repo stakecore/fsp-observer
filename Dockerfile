@@ -22,8 +22,14 @@ FROM python:3.14-slim-trixie AS final
 # pip: the app runs from /opt/venv, and the base image's own pip carries
 # vendored urllib3/msgpack/setuptools copies that scanners flag (and that
 # nothing here uses).
+#
+# DEBIAN_UPDATES is echoed in the RUN, so changing its date rebuilds this layer
+# even under a layer cache: set it to the day a scan flags a Debian package
+# (glibc 2.41-12+deb13u6, 2026-12-11).
+ARG DEBIAN_UPDATES=2026-12-11
 # hadolint ignore=DL3005
-RUN apt-get update \
+RUN echo "Debian updates as of ${DEBIAN_UPDATES}" \
+    && apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && pip uninstall -y pip
